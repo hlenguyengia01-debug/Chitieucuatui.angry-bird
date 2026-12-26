@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueMoney - Sổ Chi Tiêu & Tài Chính Cá Nhân</title>
+    <style>
+        :root {
+            --primary: #38bdf8;
+            --primary-dark: #0284c7;
+            --primary-light: #e0f2fe;
+            --bg: #f0f9ff;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --low-spend: #dcfce7;
+            --low-text: #15803d;
+            --mid-spend: #fef3c7;
+            --mid-text: #b45309;
+            --high-spend: #ffe4e6;
+            --high-text: #be123c;
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 540px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 50px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 6px;
+        }
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card);
+            padding: 6px 12px;
+            border-radius: 30px;
+            box-shadow: 0 3px 10px rgba(56, 189, 248, 0.15);
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+        }
+        .month-nav button {
+            border: none;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Banner Nhắc nhở Nợ */
+        .reminder-banner {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.85rem;
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+        }
+        .reminder-banner.active {
+            display: flex;
+        }
+        .reminder-title {
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        /* Top Card: Thu nhập & Tiền thưởng */
+        .income-banner {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 22px rgba(2, 132, 199, 0.25);
+        }
+        .income-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            opacity: 0.95;
+        }
+        .main-balance {
+            font-size: 2.1rem;
+            font-weight: 800;
+            margin: 6px 0 12px;
+            letter-spacing: -0.5px;
+        }
+        .income-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .pill-btn {
+            background: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+        .income-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 0.78rem;
+        }
+        .income-grid div span {
+            display: block;
+            opacity: 0.85;
+            margin-bottom: 3px;
+        }
+        .income-grid div strong {
+            font-size: 0.9rem;
+        }
+
+        /* Card chung */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: 0 4px 15px rgba(148, 163, 184, 0.08);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .card-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Lịch tài chính */
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .day-cell {
+            aspect-ratio: 1 / 1.15;
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 4px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.1s;
+        }
+        .day-cell:active { transform: scale(0.94); }
+        .day-cell.empty { background: transparent; cursor: default; }
+        .day-cell.today { border-color: var(--primary-dark); }
+        .day-cell.low { background: var(--low-spend); color: var(--low-text); }
+        .day-cell.mid { background: var(--mid-spend); color: var(--mid-text); }
+        .day-cell.high { background: var(--high-spend); color: var(--high-text); }
+
+        .day-num { font-size: 0.78rem; font-weight: 700; }
+        .day-sticker { font-size: 1rem; line-height: 1; }
+        .day-amount { font-size: 0.65rem; font-weight: 700; }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+        .badge {
+            padding: 3px 9px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        /* Phân chia các khoản chi tiêu */
+        .budget-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .budget-item {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .budget-item:hover {
+            border-color: var(--primary);
+            background: #f0f9ff;
+        }
+        .budget-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        .budget-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .ai-tag {
+            background: linear-gradient(90deg, #6366f1, #0ea5e9);
+            color: white;
+            font-size: 0.65rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+        .budget-numbers {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-align: right;
+        }
+        .progress-bg {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        /* Sổ Nợ */
+        .debt-tabs {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+        .debt-tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 11px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-muted);
+            border: none;
+            background: transparent;
+        }
+        .debt-tab.active {
+            background: white;
+            color: var(--primary-dark);
+
+Hãy thận trọng khi sử dụng mã.
+box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.debt-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: #f8fafc;
+border: 1px solid #e2e8f0;
+padding: 12px;
+border-radius: 14px;
+margin-bottom: 8px;
+}
+.debt-item.due-soon {
+border-color: #f59e0b;
+background: #fffbeb;
+}
+.debt-item.overdue {
+border-color: #ef4444;
+background: #fef2f2;
+}
+.debt-info strong {
+font-size: 0.95rem;
+display: block;
+}
+.debt-meta {
+font-size: 0.78rem;
+color: var(--text-muted);
+margin-top: 3px;
+}
+.debt-right {
+text-align: right;
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+gap: 6px;
+}
+.debt-amount {
+font-weight: 800;
+font-size: 0.95rem;
+}
+.done-debt-btn {
+background: #dcfce7;
+color: #15803d;
+border: none;
+padding: 4px 10px;
+border-radius: 8px;
+font-size: 0.75rem;
+font-weight: 700;
+cursor: pointer;
+}
+/* Modal Popup */
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.55);
+display: none;
+justify-content: center;
+align-items: center;
+padding: 16px;
+z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+background: white;
+width: 100%;
+max-width: 450px;
+border-radius: 24px;
+padding: 20px;
+max-height: 90vh;
+overflow-y: auto;
+box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+}
+.modal-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 16px;
+}
+.close-btn {
+background: #f1f5f9;
+border: none;
+width: 32px;
+height: 32px;
+border-radius: 50%;
+font-weight: bold;
+cursor: pointer;
+}
+.form-group { margin-bottom: 12px; }
+.form-group label {
+display: block;
+font-size: 0.82rem;
+font-weight: 700;
+color: var(--text-muted);
+margin-bottom: 5px;
+}
+input, select {
+width: 100%;
+padding: 10px 12px;
+border: 1.5px solid #e2e8f0;
+border-radius: 12px;
+font-size: 0.95rem;
+outline: none;
+}
+input:focus, select:focus { border-color: var(--primary); }
+.btn-primary {
+width: 100%;
+background: var(--primary-dark);
+color: white;
+border: none;
+padding: 12px;
+border-radius: 14px;
+font-weight: 700;
+font-size: 0.95rem;
+cursor: pointer;
+margin-top: 6px;
+}
+/* Sticker Picker */
+.sticker-grid {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+margin-bottom: 10px;
+}
+.sticker-opt {
+padding: 6px 10px;
+border: 1.5px solid #e2e8f0;
+border-radius: 12px;
+cursor: pointer;
+font-size: 0.85rem;
+background: #f8fafc;
+display: flex;
+align-items: center;
+gap: 4px;
+}
+.sticker-opt.selected {
+border-color: var(--primary-dark);
+background: var(--primary-light);
+font-weight: 700;
+}
+.custom-sticker-box {
+display: flex;
+gap: 6px;
+margin-top: 8px;
+background: #f0f9ff;
+padding: 8px;
+border-radius: 12px;
+}
+.custom-sticker-box input { padding: 6px 8px; font-size: 0.85rem; }
+.custom-sticker-box button {
+background: var(--primary);
+color: white;
+border: none;
+border-radius: 10px;
+padding: 0 12px;
+font-weight: 700;
+cursor: pointer;
+white-space: nowrap;
+}
+/* List item trong modal */
+.list-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 10px;
+background: #f8fafc;
+border-radius: 12px;
+margin-bottom: 8px;
+}
+.del-btn {
+background: #fee2e2;
+color: #dc2626;
+border: none;
+padding: 4px 8px;
+border-radius: 8px;
+font-size: 0.75rem;
+cursor: pointer;
+font-weight: bold;
+}
+/* AI Box */
+.ai-box {
+background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+border: 1.5px solid #7dd3fc;
+padding: 15px;
+border-radius: 16px;
+margin-top: 10px;
+line-height: 1.55;
+font-size: 0.9rem;
+}
+
+
+🐳 BlueMoney
+
+‹
+Thg 12, 2026
+›
+
+🔔 Nhắc nhở khoản nợ sắp đến hạn!
+
+💰 SỐ DƯ CÒN LẠI THÁNG NÀY
+
+0 ₫
+✏️ Thu nhập chính
+🎁 + Tiền thưởng / Thu thêm
+Thu nhập chính
+0 ₫
+
+
+Thưởng / Thu thêm
++0 ₫
+
+
+Đã chi tiêu
+-0 ₫
+
+
+📅 LỊCH TÀI CHÍNH
+Chạm vào ngày để ghi & dán sticker
+T2T3T4T5T6T7CN
+
+Mức chi:
+• <100k
+• 100k-500k
+• >500k
+
+🐷 PHÂN CHIA KHOẢN CHI (HẠN MỨC)
++
+Bấm vào từng khoản chi bên dưới để xem AI phân tích & tư vấn cách tiêu tiền!
+📒 SỔ NỢ & NHẮC NHỞ
++
+🤑 Ai nợ tôi
+💸 Tôi nợ ai
+💵 Thu nhập chính hàng tháng
+✕
+
+Số tiền thu nhập cố định tháng này (VNĐ)
+Lưu thu nhập chính
+
+🎁 Tiền thưởng & Thu thêm
+✕
+
+Lý do nhận tiền (Ví dụ: Mẹ thưởng học giỏi, Lì xì...)
+Số tiền nhận thêm (VNĐ)
++ Cộng vào tiền tháng này
+Danh sách khoản thu thêm trong tháng:
+
+
+Ngày ...
+✕
+Chọn Sticker (hoặc tự tạo sticker riêng bên dưới)
++ Tạo
+
+Thuộc khoản chi (Quỹ) nào?
+Ghi chú chi tiêu
+Số tiền đã chi (VNĐ)
++ Lưu vào ngày này
+Đã chi trong ngày:
+
+
+➕ Thêm khoản chi tiêu mới
+✕
+
+Tên khoản chi (Ví dụ: Tiền Phone, Ăn vặt, Mua sách...)
+Biểu tượng (Emoji)
+Giới hạn tiền hàng tháng (VNĐ/tháng)
+Tạo khoản chi tiêu
+
+🤖 AI Tư Vấn
+✕
+
+
+🗑️ Xóa khoản chi này
+
+📒 Ghi chép khoản nợ
+✕
+
+Loại ghi chép
+🤑 Người khác nợ tôi (Cho vay)
+💸 Tôi nợ người khác (Đi vay)
+
+
+Tên người liên quan
+Số tiền (VNĐ)
+Lý do / Ghi chú
+Ngày hẹn trả (để bật nhắc nhở)
+Lưu vào sổ nợ
+
+let viewDate = new Date();
+let selectedDateStr = '';
+let selectedSticker = '🧋';
+let currentDebtTab = 'owed_to_me';
+// Dữ liệu lưu trên thiết bị
+let appData = JSON.parse(localStorage.getItem('blueMoneyProData')) || {
+baseIncomes: {}, // {"2026-12": 1500000}
+bonusIncomes: [], // [{id, monthKey, note, amount}]
+transactions: [], // [{id, date, note, amount, sticker, budgetId}]
+budgets: [
+{ id: 'b1', name: 'Tiền Phone', icon: '📱', limit: 500000 },
+{ id: 'b2', name: 'Ăn uống & Trà sữa', icon: '🧋', limit: 600000 },
+{ id: 'b3', name: 'Học tập & Dụng cụ', icon: '📚', limit: 400000 }
+],
+stickers: [
+{ emoji: '🧋', label: 'Trà sữa' },
+{ emoji: '🍜', label: 'Ăn uống' },
+{ emoji: '📱', label: 'Tiền Phone' },
+{ emoji: '📚', label: 'Học tập' },
+{ emoji: '🛍️', label: 'Mua sắm' },
+{ emoji: '🎮', label: 'Giải trí' },
+{ emoji: '🚌', label: 'Đi lại' },
+{ emoji: '🐱', label: 'Dễ thương' }
+],
+debts: [] // [{id, type: 'owed_to_me'|'i_owe', person, amount, note, dueDate}]
+};
+function saveData() {
+localStorage.setItem('blueMoneyProData', JSON.stringify(appData));
+renderAll();
+}
+function getMonthKey(date) {
+return ${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')};
+}
+function formatMoney(num) {
+return num.toLocaleString('vi-VN') + ' ₫';
+}
+function formatShortMoney(num) {
+if (num >= 1000000) return (num / 1000000).toFixed(1).replace('.0', '') + 'M';
+if (num >= 1000) return Math.round(num / 1000) + 'k';
+return num;
+}
+function changeMonth(step) {
+viewDate.setMonth(viewDate.getMonth() + step);
+renderAll();
+}
+function renderAll() {
+const year = viewDate.getFullYear();
+const month = viewDate.getMonth();
+const monthKey = getMonthKey(viewDate);
+document.getElementById('currentMonthLabel').innerText = Thg ${month + 1}, ${year};
+// 1. Tính toán Thu nhập chính + Tiền thưởng + Chi tiêu
+const baseIncome = appData.baseIncomes[monthKey] || 0;
+const monthBonuses = appData.bonusIncomes.filter(b => b.monthKey === monthKey);
+const totalBonus = monthBonuses.reduce((sum, b) => sum + b.amount, 0);
+const monthTxs = appData.transactions.filter(t => t.date.startsWith(monthKey));
+const totalSpent = monthTxs.reduce((sum, t) => sum + t.amount, 0);
+const remaining = (baseIncome + totalBonus) - totalSpent;
+document.getElementById('baseIncomeDisplay').innerText = formatMoney(baseIncome);
+document.getElementById('bonusIncomeDisplay').innerText = '+' + formatMoney(totalBonus);
+document.getElementById('totalSpentDisplay').innerText = '-' + formatMoney(totalSpent);
+document.getElementById('remainingBalance').innerText = formatMoney(remaining);
+// 2. Render Lịch Tài Chính
+const grid = document.getElementById('calendarGrid');
+grid.innerHTML = '';
+const firstDay = new Date(year, month, 1).getDay();
+const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+const daysInMonth = new Date(year, month + 1, 0).getDate();
+const todayStr = new Date().toISOString().split('T')[0];
+for (let i = 0; i < startOffset; i++) {
+const emptyCell = document.createElement('div');
+emptyCell.className = 'day-cell empty';
+grid.appendChild(emptyCell);
+}
+for (let d = 1; d <= daysInMonth; d++) {
+const dateStr = ${monthKey}-${String(d).padStart(2, '0')};
+const dayTxs = monthTxs.filter(t => t.date === dateStr);
+const daySum = dayTxs.reduce((sum, t) => sum + t.amount, 0);
+const cell = document.createElement('div');
+cell.className = 'day-cell';
+if (dateStr === todayStr) cell.classList.add('today');
+if (daySum > 0) {
+if (daySum < 100000) cell.classList.add('low');
+else if (daySum <= 500000) cell.classList.add('mid');
+else cell.classList.add('high');
+}
+const latestSticker = dayTxs.length > 0 ? dayTxs[dayTxs.length - 1].sticker : '';
+cell.innerHTML = <span class="day-num">${d}</span> <span class="day-sticker">${latestSticker}</span> <span class="day-amount">${daySum > 0 ? formatShortMoney(daySum) : ''}</span>;
+cell.onclick = () => openDayModal(dateStr);
+grid.appendChild(cell);
+}
+// 3. Render Danh sách Khoản chi tiêu
+const budgetList = document.getElementById('budgetList');
+budgetList.innerHTML = '';
+appData.budgets.forEach(b => {
+const spentInBudget = monthTxs
+.filter(t => t.budgetId === b.id)
+.reduce((sum, t) => sum + t.amount, 0);
+const percent = b.limit > 0 ? Math.min(100, Math.round((spentInBudget / b.limit) * 100)) : 0;
+const isOver = spentInBudget > b.limit;
+const item = document.createElement('div');
+item.className = 'budget-item';
+item.innerHTML = <div class="budget-top"> <div class="budget-name">${b.icon} ${b.name} <span class="ai-tag">✨ AI Tư vấn</span></div> <div class="budget-numbers" style="color: ${isOver ? '#dc2626' : '#64748b'}"> ${formatMoney(spentInBudget)} / ${formatMoney(b.limit)} </div> </div> <div class="progress-bg"> <div class="progress-fill" style="width: ${percent}%; background: ${isOver ? '#ef4444' : '#38bdf8'}"></div> </div>;
+item.onclick = () => openAIAdvice(b, spentInBudget);
+budgetList.appendChild(item);
+});
+// 4. Render Sổ Nợ & Kiểm tra Nhắc nhở
+renderDebts();
+}
+function closeModal(id) {
+document.getElementById(id).classList.remove('active');
+}
+// --- THU NHẬP CHÍNH & TIỀN THƯỞNG ---
+function openIncomeModal() {
+const monthKey = getMonthKey(viewDate);
+document.getElementById('incomeInput').value = appData.baseIncomes[monthKey] || '';
+document.getElementById('incomeModal').classList.add('active');
+}
+function saveBaseIncome() {
+const val = Number(document.getElementById('incomeInput').value);
+const monthKey = getMonthKey(viewDate);
+appData.baseIncomes[monthKey] = Math.max(0, val);
+closeModal('incomeModal');
+saveData();
+}
+function openBonusModal() {
+document.getElementById('bonusNoteInput').value = '';
+document.getElementById('bonusAmountInput').value = '';
+renderBonusList();
+document.getElementById('bonusModal').classList.add('active');
+}
+function saveBonusIncome() {
+const note = document.getElementById('bonusNoteInput').value.trim() || 'Tiền thưởng thêm';
+const amount = Number(document.getElementById('bonusAmountInput').value);
+if (!amount || amount <= 0) return alert('Bạn hãy nhập số tiền nhận thêm hợp lệ nhé!');
+appData.bonusIncomes.push({
+id: Date.now(),
+monthKey: getMonthKey(viewDate),
+note,
+amount
+});
+document.getElementById('bonusNoteInput').value = '';
+document.getElementById('bonusAmountInput').value = '';
+saveData();
+renderBonusList();
+}
+function renderBonusList() {
+const monthKey = getMonthKey(viewDate);
+const list = document.getElementById('bonusList');
+const items = appData.bonusIncomes.filter(b => b.monthKey === monthKey);
+if (items.length === 0) {
+list.innerHTML = 'Chưa có khoản thưởng/thu thêm nào trong tháng này.';
+return;
+}
+list.innerHTML = items.map(b => <div class="list-row"> <div> <strong>🎁 ${b.note}</strong> <div style="font-size: 0.8rem; color: #16a34a; font-weight: 700;">+${formatMoney(b.amount)}</div> </div> <button class="del-btn" onclick="deleteBonus(${b.id})">Xóa</button> </div>).join('');
+}
+function deleteBonus(id) {
+appData.bonusIncomes = appData.bonusIncomes.filter(b => b.id !== id);
+saveData();
+renderBonusList();
+}
+// --- LỊCH & STICKER ---
+function openDayModal(dateStr) {
+selectedDateStr = dateStr;
+const parts = dateStr.split('-');
+document.getElementById('dayModalTitle').innerText = 📅 Ngày ${parts[2]}/${parts[1]}/${parts[0]};
+renderStickers();
+const select = document.getElementById('txBudgetSelect');
+select.innerHTML = appData.budgets.map(b => <option value="${b.id}">${b.icon} ${b.name}</option>).join('');
+renderDayTxList();
+document.getElementById('dayModal').classList.add('active');
+}
+function renderStickers() {
+const grid = document.getElementById('stickerGrid');
+grid.innerHTML = '';
+appData.stickers.forEach(s => {
+const btn = document.createElement('div');
+btn.className = 'sticker-opt' + (selectedSticker === s.emoji ? ' selected' : '');
+btn.innerHTML = <span>${s.emoji}</span> <span>${s.label}</span>;
+btn.onclick = () => {
+selectedSticker = s.emoji;
+renderStickers();
+};
+grid.appendChild(btn);
+});
+}
+function addCustomSticker() {
+const emoji = document.getElementById('newStickerEmoji').value.trim();
+const label = document.getElementById('newStickerName').value.trim();
+if (!emoji || !label) return alert('Bạn hãy nhập đủ biểu tượng và tên sticker nhé!');
+appData.stickers.push({ emoji, label });
+selectedSticker = emoji;
+document.getElementById('newStickerEmoji').value = '';
+document.getElementById('newStickerName').value = '';
+saveData();
+renderStickers();
+}
+function saveTransaction() {
+const note = document.getElementById('txNote').value.trim() || 'Chi tiêu';
+const amount = Number(document.getElementById('txAmount').value);
+const budgetId = document.getElementById('txBudgetSelect').value;
+if (!amount || amount <= 0) return alert('Bạn hãy nhập số tiền hợp lệ nhé!');
+appData.transactions.push({
+id: Date.now(),
+date: selectedDateStr,
+note,
+amount,
+sticker: selectedSticker,
+budgetId
+});
+document.getElementById('txNote').value = '';
+document.getElementById('txAmount').value = '';
+saveData();
+renderDayTxList();
+}
+function renderDayTxList() {
+const list = document.getElementById('dayTxList');
+const dayTxs = appData.transactions.filter(t => t.date === selectedDateStr);
+if (dayTxs.length === 0) {
+list.innerHTML = 'Chưa có khoản chi nào trong ngày này.';
+return;
+}
+list.innerHTML = dayTxs.map(t => <div class="list-row"> <div> <strong>${t.sticker} ${t.note}</strong> <div style="font-size: 0.8rem; color: #0284c7; font-weight: 700;">-${formatMoney(t.amount)}</div> </div> <button class="del-btn" onclick="deleteTx(${t.id})">Xóa</button> </div>).join('');
+}
+function deleteTx(id) {
+appData.transactions = appData.transactions.filter(t => t.id !== id);
+saveData();
+renderDayTxList();
+}
+// --- KHOẢN CHI & AI TƯ VẤN ---
+function openBudgetModal() {
+document.getElementById('budgetNameInput').value = '';
+document.getElementById('budgetLimitInput').value = '';
+document.getElementById('budgetModal').classList.add('active');
+}
+function saveBudget() {
+const name = document.getElementById('budgetNameInput').value.trim();
+const icon = document.getElementById('budgetIconInput').value.trim() || '💙';
+const limit = Number(document.getElementById('budgetLimitInput').value);
+if (!name || !limit || limit <= 0) return alert('Bạn vui lòng nhập tên khoản chi và hạn mức tháng nhé!');
+appData.budgets.push({ id: 'b' + Date.now(), name, icon, limit });
+closeModal('budgetModal');
+saveData();
+}
+function openAIAdvice(budget, spent) {
+document.getElementById('aiModalTitle').innerText = 🤖 AI Tư Vấn: ${budget.icon} ${budget.name};
+const now = new Date();
+const totalDaysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0).getDate();
+const currentDay = (now.getMonth() === viewDate.getMonth() && now.getFullYear() === viewDate.getFullYear())
+? now.getDate() : totalDaysInMonth;
+const remainingBudget = budget.limit - spent;
+const daysLeft = Math.max(1, totalDaysInMonth - currentDay + 1);
+const dailyAllowance = Math.max(0, Math.floor(remainingBudget / daysLeft));
+const percentUsed = Math.round((spent / budget.limit) * 100);
+const expectedPercent = Math.round((currentDay / totalDaysInMonth) * 100);
+let statusBadge = '';
+let adviceText = '';
+if (spent === 0) {
+statusBadge = '🌟 Tuyệt vời (0% hạn mức)';
+adviceText = Bạn chưa tiêu đồng nào cho mục <strong>${budget.name}</strong> trong tháng này. Bạn đang có trọn vẹn <strong>${formatMoney(budget.limit)}</strong> (trung bình khoảng <strong>${formatMoney(dailyAllowance)}/ngày</strong> cho những ngày còn lại). Hãy giữ vững phong độ tiết kiệm này nhé!;
+} else if (spent > budget.limit) {
+statusBadge = '🚨 Báo động đỏ (Vượt hạn mức)';
+adviceText = Bạn đã chi vượt hạn mức <strong>${formatMoney(Math.abs(remainingBudget))}</strong> (${percentUsed}% kế hoạch).<br><br>💡 <strong>Lời khuyên từ AI:</strong> Bạn nên tạm dừng mọi chi tiêu phát sinh cho mục <em>${budget.name}</em> từ giờ đến cuối tháng, hoặc trích bớt từ tiền thưởng/quỹ khác sang bù để không bị âm số dư nhé!;
+} else if (percentUsed > expectedPercent + 15) {
+statusBadge = '⚠️ Cảnh báo tiêu nhanh';
+adviceText = Tháng mới trôi qua <strong>${expectedPercent}%</strong> thời gian nhưng bạn đã dùng tới <strong>${percentUsed}%</strong> quỹ <em>${budget.name}</em>.<br><br>💡 <strong>Lời khuyên từ AI:</strong> Bạn chỉ còn <strong>${formatMoney(remainingBudget)}</strong> cho ${daysLeft} ngày cuối tháng. Để không bị "cháy túi", mỗi ngày bạn chỉ nên chi tối đa <strong>${formatMoney(dailyAllowance)}</strong> thôi nhé!;
+} else {
+statusBadge = '✅ Kiểm soát rất tốt';
+adviceText = Tốc độ chi tiêu của bạn cho mục <strong>${budget.name}</strong> đang rất hợp lý (${percentUsed}% hạn mức).<br><br>💡 <strong>Lời khuyên từ AI:</strong> Bạn vẫn còn dư <strong>${formatMoney(remainingBudget)}</strong>. Nếu duy trì mức chi dưới <strong>${formatMoney(dailyAllowance)}/ngày</strong>, cuối tháng bạn sẽ dư ra một khoản để bỏ ống tiết kiệm đấy!;
+}
+document.getElementById('aiModalBody').innerHTML = <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:8px;"> <span>Hạn mức tháng: <strong>${formatMoney(budget.limit)}</strong></span> <span>Đã dùng: <strong>${formatMoney(spent)}</strong></span> </div> <div class="ai-box"> <div style="font-weight:800; margin-bottom:6px; color:#0284c7;">${statusBadge}</div> <div>${adviceText}</div> </div>;
+document.getElementById('deleteBudgetBtn').onclick = () => {
+if (confirm(Bạn có chắc muốn xóa khoản "${budget.name}" không?)) {
+appData.budgets = appData.budgets.filter(item => item.id !== budget.id);
+closeModal('aiModal');
+saveData();
+}
+};
+document.getElementById('aiModal').classList.add('active');
+}
+// --- SỔ NỢ & NHẮC NHỞ ---
+function switchDebtTab(tab) {
+currentDebtTab = tab;
+document.getElementById('tabOwedToMe').classList.toggle('active', tab === 'owed_to_me');
+document.getElementById('tabIOwe').classList.toggle('active', tab === 'i_owe');
+renderDebts();
+}
+function openDebtModal() {
+document.getElementById('debtTypeInput').value = currentDebtTab;
+document.getElementById('debtPersonInput').value = '';
+document.getElementById('debtAmountInput').value = '';
+document.getElementById('debtNoteInput').value = '';
+document.getElementById('debtDueInput').value = '';
+document.getElementById('debtModal').classList.add('active');
+}
+function saveDebt() {
+const type = document.getElementById('debtTypeInput').value;
+const person = document.getElementById('debtPersonInput').value.trim();
+const amount = Number(document.getElementById('debtAmountInput').value);
+const note = document.getElementById('debtNoteInput').value.trim() || 'Không có ghi chú';
+const dueDate = document.getElementById('debtDueInput').value;
+if (!person || !amount || amount <= 0) return alert('Bạn vui lòng nhập tên người và số tiền nhé!');
+appData.debts.push({
+id: Date.now(),
+type,
+person,
+amount,
+note,
+dueDate
+});
+currentDebtTab = type;
+closeModal('debtModal');
+saveData();
+}
+function resolveDebt(id) {
+if (confirm('Xác nhận khoản này đã thanh toán xong và xóa khỏi danh sách?')) {
+appData.debts = appData.debts.filter(d => d.id !== id);
+saveData();
+}
+}
+function renderDebts() {
+const list = document.getElementById('debtList');
+const filtered = appData.debts.filter(d => d.type === currentDebtTab);
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+// Kiểm tra nhắc nhở toàn bộ các khoản nợ
+const reminders = [];
+appData.debts.forEach(d => {
+if (!d.dueDate) return;
+const due = new Date(d.dueDate);
+due.setHours(0, 0, 0, 0);
+const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+const label = d.type === 'owed_to_me' ? ${d.person} nợ bạn : Bạn nợ ${d.person};
+if (diffDays < 0) {
+reminders.push(• <strong>${label} ${formatMoney(d.amount)}</strong> đã quá hạn ${Math.abs(diffDays)} ngày!);
+} else if (diffDays === 0) {
+reminders.push(• <strong>${label} ${formatMoney(d.amount)}</strong> đến hạn trả <strong>HÔM NAY</strong>!);
+} else if (diffDays <= 3) {
+reminders.push(• <strong>${label} ${formatMoney(d.amount)}</strong> sắp đến hạn trong ${diffDays} ngày tới.);
+}
+});
+const banner = document.getElementById('debtReminderBanner');
+if (reminders.length > 0) {
+document.getElementById('debtReminderList').innerHTML = reminders.join('
+');
+banner.classList.add('active');
+} else {
+banner.classList.remove('active');
+}
+if (filtered.length === 0) {
+list.innerHTML = <div style="text-align:center; font-size:0.85rem; color:var(--text-muted); padding: 14px 0;"> ${currentDebtTab === 'owed_to_me' ? 'Chưa có ai nợ bạn khoản nào 🎉' : 'Bạn không nợ ai khoản nào cả 🎉'} </div>;
+return;
+}
+list.innerHTML = filtered.map(d => {
+let statusClass = '';
+let dueText = 'Không đặt ngày hẹn';
+if (d.dueDate) {
+const parts = d.dueDate.split('-');
+const due = new Date(d.dueDate);
+due.setHours(0, 0, 0, 0);
+const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+dueText = Hẹn trả: ${parts[2]}/${parts[1]}/${parts[0]};
+if (diffDays < 0) { statusClass = 'overdue'; dueText += ' (Quá hạn!)'; }
+else if (diffDays <= 3) { statusClass = 'due-soon'; dueText += diffDays === 0 ? ' (Hôm nay!)' : (Còn ${diffDays} ngày); }
+}
+const amountColor = d.type === 'owed_to_me' ? '#16a34a' : '#dc2626';
+return <div class="debt-item ${statusClass}"> <div class="debt-info"> <strong>${d.person}</strong> <div class="debt-meta">${d.note}</div> <div class="debt-meta" style="font-weight:700;">⏰ ${dueText}</div> </div> <div class="debt-right"> <span class="debt-amount" style="color:${amountColor}">${formatMoney(d.amount)}</span> <button class="done-debt-btn" onclick="resolveDebt(${d.id})">✓ Đã trả xong</button> </div> </div>;
+}).join('');
+}
+// Khởi chạy ứng dụng
+renderAll();
+</script> 
+</body>
+</html>
